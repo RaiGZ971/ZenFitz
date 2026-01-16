@@ -1,0 +1,121 @@
+@model List<FitnessGoal>
+
+@{
+    ViewData["Title"] = "Goals";
+}
+
+<div class="zen-goals">
+    <div class="zen-header">
+        <div class="container-fluid">
+            <h1 class="zen-title">Your Goals</h1>
+            <p class="zen-subtitle">Track your fitness objectives</p>
+        </div>
+    </div>
+
+    <div class="container-fluid">
+        <div class="mb-3">
+            <button class="zen-btn zen-btn-primary" data-bs-toggle="modal" data-bs-target="#addGoalModal">
+                ?? Add New Goal
+            </button>
+        </div>
+
+        @if (Model.Count == 0)
+        {
+            <div class="zen-card">
+                <p class="text-muted text-center py-4">No goals set yet. Create your first goal!</p>
+            </div>
+        }
+        else
+        {
+            <div class="row g-3">
+                @foreach (var goal in Model)
+                {
+                    double progressPercentage = (goal.CurrentProgress / (double)goal.TargetValue) * 100;
+                    <div class="col-lg-6">
+                        <div class="zen-goal-card @(goal.IsCompleted ? "completed" : "")">
+                            <div class="goal-header">
+                                <div>
+                                    <h4>@goal.GoalName</h4>
+                                    <p class="goal-category">@goal.Category</p>
+                                </div>
+                                <span class="goal-badge @(goal.IsCompleted ? "goal-completed" : "")">
+                                    @goal.TargetDate.ToString("MMM dd")
+                                </span>
+                            </div>
+
+                            <p class="goal-description">@goal.Description</p>
+
+                            <div class="goal-progress">
+                                <div class="progress-header">
+                                    <span>Progress</span>
+                                    <span class="progress-text">@goal.CurrentProgress / @goal.TargetValue</span>
+                                </div>
+                                <div class="progress-bar-container">
+                                    <div class="progress-fill" style="width: @Math.Min(progressPercentage, 100)%"></div>
+                                </div>
+                                <div class="progress-percentage">@progressPercentage.ToString("F0")%</div>
+                            </div>
+
+                            <div class="goal-actions">
+                                <button class="btn btn-sm btn-outline-secondary">Mark Complete</button>
+                                <button class="btn btn-sm btn-outline-danger">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Add Goal Modal -->
+<div class="modal fade" id="addGoalModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content zen-modal">
+            <div class="modal-header">
+                <h5 class="modal-title">Create New Goal</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Goal Name</label>
+                        <input type="text" class="form-control zen-input" placeholder="e.g., Reach 120kg Squat" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control zen-input" rows="2" placeholder="Goal details"></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="mb-3">
+                                <label class="form-label">Category</label>
+                                <select class="form-select zen-input">
+                                    <option selected>Strength</option>
+                                    <option>Endurance</option>
+                                    <option>Weight</option>
+                                    <option>Volume</option>
+                                    <option>Consistency</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="mb-3">
+                                <label class="form-label">Target Value</label>
+                                <input type="number" class="form-control zen-input" placeholder="100" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Target Date</label>
+                        <input type="date" class="form-control zen-input" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="zen-btn zen-btn-primary">Create Goal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

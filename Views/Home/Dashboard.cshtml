@@ -1,0 +1,89 @@
+@model UserProfile
+
+@{
+    ViewData["Title"] = "Dashboard";
+    double expPercentage = (Model.CurrentExp / (double)Model.ExpToNextLevel) * 100;
+}
+
+<div class="zen-dashboard">
+    <div class="zen-header">
+        <div class="container-fluid">
+            <h1 class="zen-title">Welcome back, @Model.Name</h1>
+            <p class="zen-subtitle">Your fitness progression</p>
+        </div>
+    </div>
+
+    <div class="container-fluid">
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="zen-level-badge">
+                    <div class="level-number">@Model.Level</div>
+                    <div class="level-label">LEVEL</div>
+                </div>
+            </div>
+            <div class="col-md-9">
+                <div class="zen-card">
+                    <div class="zen-card-header">
+                        <h3>Experience</h3>
+                        <span class="exp-text">@Model.CurrentExp / @Model.ExpToNextLevel XP</span>
+                    </div>
+                    <div class="exp-bar">
+                        <div class="exp-fill" style="width: @expPercentage%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="zen-stat-card">
+                    <div class="stat-icon">??</div>
+                    <div class="stat-value">@Model.CurrentStreak</div>
+                    <div class="stat-label">Day Streak</div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="zen-stat-card">
+                    <div class="stat-icon">??</div>
+                    <div class="stat-value">@Model.TotalWorkouts</div>
+                    <div class="stat-label">Total Workouts</div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="zen-stat-card">
+                    <div class="stat-icon">??</div>
+                    <div class="stat-value">@Model.TotalWorkoutHours.ToString("F1")</div>
+                    <div class="stat-label">Hours Trained</div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="zen-stat-card">
+                    <div class="stat-icon">??</div>
+                    <div class="stat-value">@(Model.Level * 10)</div>
+                    <div class="stat-label">Total XP</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="zen-card">
+            <div class="zen-card-header">
+                <h3>Quick Actions</h3>
+            </div>
+            <div class="row g-2">
+                <div class="col-md-4">
+                    <a href="@Url.Action("Workouts")" class="zen-btn zen-btn-primary" style="width: 100%; text-align: center;">
+                        ? Log Workout
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="@Url.Action("Goals")" class="zen-btn zen-btn-secondary" style="width: 100%; text-align: center;">
+                        ?? View Goals
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
