@@ -11,5 +11,9 @@ namespace ZenFitz.Models
         public int TotalWorkouts { get; set; }
         public int CurrentStreak { get; set; }
         public DateTime CreatedDate { get; set; }
+
+        // Navigation properties
+        public ICollection<WorkoutLog> WorkoutLogs { get; set; } = new List<WorkoutLog>();
+        public ICollection<FitnessGoal> FitnessGoals { get; set; } = new List<FitnessGoal>();
     }
 }

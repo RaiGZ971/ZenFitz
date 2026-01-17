@@ -1,120 +1,132 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using ZenFitz.Models;
+using ZenFitz.Services;
 
 namespace ZenFitz.Controllers
 {
     public class HomeController : Controller
     {
+        private readonly IUserProfileService _userProfileService;
+        private readonly IWorkoutLogService _workoutLogService;
+        private readonly IFitnessGoalService _fitnessGoalService;
+
+        public HomeController(
+            IUserProfileService userProfileService,
+            IWorkoutLogService workoutLogService,
+            IFitnessGoalService fitnessGoalService)
+        {
+            _userProfileService = userProfileService;
+            _workoutLogService = workoutLogService;
+            _fitnessGoalService = fitnessGoalService;
+        }
 
         public IActionResult Index()
         {
             return RedirectToAction("Dashboard");
         }
 
-        public IActionResult Dashboard()
+        public async Task<IActionResult> Dashboard()
         {
-            // Mock user profile
-            var userProfile = new UserProfile
+            // Get the current user profile (assuming UserId = 1 for now)
+            var userProfile = await _userProfileService.GetUserProfileAsync(1);
+            
+            if (userProfile == null)
             {
-                Id = 1,
-                Name = "Gian Ramilo",
-                Level = 5,
-                CurrentExp = 7500,
-                ExpToNextLevel = 10000,
-                TotalWorkoutHours = 42.5,
-                TotalWorkouts = 23,
-                CurrentStreak = 12,
-                CreatedDate = DateTime.Now.AddMonths(-2)
-            };
+                // Return default if not found
+                userProfile = new UserProfile
+                {
+                    Id = 1,
+                    Name = "Gian Ramilo",
+                    Level = 5,
+                    CurrentExp = 7500,
+                    ExpToNextLevel = 10000,
+                    TotalWorkoutHours = 42.5,
+                    TotalWorkouts = 23,
+                    CurrentStreak = 12,
+                    CreatedDate = DateTime.Now.AddMonths(-2)
+                };
+            }
 
             return View(userProfile);
         }
 
-        public IActionResult Workouts()
+        public async Task<IActionResult> Workouts()
         {
-            // Mock workout logs
-            var workouts = new List<WorkoutLog>
-            {
-                new WorkoutLog
-                {
-                    Id = 1,
-                    ExerciseName = "Bench Press",
-                    Sets = 4,
-                    Reps = 8,
-                    Weight = 100,
-                    DateCompleted = DateTime.Now.AddDays(-1),
-                    DurationMinutes = 45,
-                    Notes = "New personal record!"
-                },
-                new WorkoutLog
-                {
-                    Id = 2,
-                    ExerciseName = "Squats",
-                    Sets = 3,
-                    Reps = 10,
-                    Weight = 120,
-                    DateCompleted = DateTime.Now.AddDays(-2),
-                    DurationMinutes = 35,
-                    Notes = "Good form today"
-                },
-                new WorkoutLog
-                {
-                    Id = 3,
-                    ExerciseName = "Deadlift",
-                    Sets = 3,
-                    Reps = 5,
-                    Weight = 140,
-                    DateCompleted = DateTime.Now.AddDays(-3),
-                    DurationMinutes = 40,
-                    Notes = "Feel the power"
-                }
-            };
-
-            return View(workouts);
+            // Get all workouts (in real app, you'd filter by user)
+            var workouts = await _workoutLogService.GetAllWorkoutsAsync();
+            return View(workouts.ToList());
         }
 
-        public IActionResult Goals()
+        public async Task<IActionResult> Goals()
         {
-            // Mock fitness goals
-            var goals = new List<FitnessGoal>
-            {
-                new FitnessGoal
-                {
-                    Id = 1,
-                    GoalName = "Reach 120kg Squat",
-                    Description = "Increase squat strength to 120kg",
-                    TargetValue = 120,
-                    CurrentProgress = 105,
-                    Category = "Strength",
-                    TargetDate = DateTime.Now.AddMonths(3),
-                    IsCompleted = false
-                },
-                new FitnessGoal
-                {
-                    Id = 2,
-                    GoalName = "100 Total Workouts",
-                    Description = "Complete 100 workout sessions",
-                    TargetValue = 100,
-                    CurrentProgress = 23,
-                    Category = "Volume",
-                    TargetDate = DateTime.Now.AddMonths(6),
-                    IsCompleted = false
-                },
-                new FitnessGoal
-                {
-                    Id = 3,
-                    GoalName = "30-Day Streak",
-                    Description = "Maintain 30 consecutive days of workouts",
-                    TargetValue = 30,
-                    CurrentProgress = 12,
-                    Category = "Consistency",
-                    TargetDate = DateTime.Now.AddMonths(1),
-                    IsCompleted = false
-                }
-            };
+            // Get all goals (in real app, you'd filter by user)
+            var goals = await _fitnessGoalService.GetAllGoalsAsync();
+            return View(goals.ToList());
+        }
 
-            return View(goals);
+        [HttpPost]
+        public async Task<IActionResult> AddGoal(FitnessGoal goal)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            goal.UserId = 1; // Current user ID
+            await _fitnessGoalService.CreateGoalAsync(goal);
+            return RedirectToAction("Goals");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> UpdateGoal(int id, FitnessGoal goal)
+        {
+            if (id != goal.Id)
+            {
+                return BadRequest();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            await _fitnessGoalService.UpdateGoalAsync(goal);
+            return RedirectToAction("Goals");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteGoal(int id)
+        {
+            await _fitnessGoalService.DeleteGoalAsync(id);
+            return RedirectToAction("Goals");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> MarkGoalComplete(int id)
+        {
+            await _fitnessGoalService.CompleteGoalAsync(id);
+            return RedirectToAction("Goals");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AddWorkout(WorkoutLog workout)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            workout.UserId = 1; // Current user ID
+            await _workoutLogService.CreateWorkoutAsync(workout);
+            return RedirectToAction("Workouts");
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DeleteWorkout(int id)
+        {
+            await _workoutLogService.DeleteWorkoutAsync(id);
+            return RedirectToAction("Workouts");
         }
 
         public IActionResult Privacy()
