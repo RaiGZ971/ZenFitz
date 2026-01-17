@@ -10,5 +10,11 @@ namespace ZenFitz.Models
         public DateTime DateCompleted { get; set; }
         public int DurationMinutes { get; set; }
         public string Notes { get; set; }
+
+        // Foreign key
+        public int UserId { get; set; }
+
+        // Navigation property - nullable to prevent validation errors
+        public UserProfile? User { get; set; }
     }
 }
